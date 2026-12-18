@@ -408,8 +408,9 @@ boolean PubSubClient::loop_read() {
                 const uint16_t tl_offset = llen+1;
                 const uint16_t tl = (receive_buffer[tl_offset]<<8)+receive_buffer[tl_offset+1]; /* topic length in bytes */
                 const uint16_t topic_offset = tl_offset+2;
-                const uint16_t msgId_offset = topic_offset+tl;
-                const uint16_t payload_offset = msgId_present ? msgId_offset+2 : msgId_offset;
+                /* 32-bit, so a topic length near 65535 cannot wrap these past the bounds checks below */
+                const uint32_t msgId_offset = (uint32_t)topic_offset+tl;
+                const uint32_t payload_offset = msgId_present ? msgId_offset+2 : msgId_offset;
 				if ((payload_offset) >= this->receiveBufferSize) {return false;}
                 if (len < payload_offset) {return false;}
                 memmove(receive_buffer+topic_offset-1,receive_buffer+topic_offset,tl); /* move topic inside receive_buffer 1 byte to front */
